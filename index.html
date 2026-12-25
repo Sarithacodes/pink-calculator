@@ -1,0 +1,227 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Modern  Calculator</title>
+
+    <style>
+       
+body {
+    text-align: center;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #ffc0cb, #f8bbd0);
+    margin: 0;
+    padding: 20px;
+}
+
+.calculator {
+    background: white;
+    width: 280px;
+    margin: 70px auto;
+    padding: 25px;
+    border-radius: 25px;
+    box-shadow: 0 10px 25px rgba(180, 50, 100, 0.2);
+}
+
+h2 {
+    color: #9c8c48;
+    margin-bottom: 20px;
+}
+
+input {
+    width: 90%;
+    height: 55px;
+    font-size: 25px;
+    text-align: right;
+    border: 2px solid #ffc0cb;
+    border-radius: 12px;
+    padding: 5px 10px;
+    margin-bottom: 15px;
+    box-sizing: border-box;
+    color: #444;
+}
+
+button {
+    width: 55px;
+    height: 50px;
+    margin: 4px 2px;
+    border: none;
+    border-radius: 12px;
+    background: #ffe4ec;
+    color: #b83263;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+button:hover {
+    background: #f8bbd0;
+    transform: scale(1.05);
+}
+
+button:active {
+    transform: scale(0.95);
+}
+
+/* Operator buttons */
+button:nth-child(4n) {
+    background: #f48fb1;
+    color: white;
+}
+
+/* Equal button */
+button:nth-of-type(12) {
+    background: #e75480;
+    color: white;
+}
+
+    </style>
+</head>
+
+<body>
+
+<div class="calculator">
+
+    <h2>Modern Calculator</h2>
+
+    <input type="text" id="display" readonly>
+
+    <br>
+
+    <button onclick="clearDisplay()">C</button>
+    <button onclick="add('/')">/</button>
+    <button onclick="add('*')">*</button>
+    <button onclick="add('-')">-</button>
+
+    <br>
+
+    <button onclick="add('7')">7</button>
+    <button onclick="add('8')">8</button>
+    <button onclick="add('9')">9</button>
+    <button onclick="add('+')">+</button>
+
+    <br>
+
+    <button onclick="add('4')">4</button>
+    <button onclick="add('5')">5</button>
+    <button onclick="add('6')">6</button>
+    <button onclick="calculate()">=</button>
+
+    <br>
+
+    <button onclick="add('1')">1</button>
+    <button onclick="add('2')">2</button>
+    <button onclick="add('3')">3</button>
+    <button onclick="add('0')">0</button>
+    <button onclick="deleteLast()">DEL</button>
+    <button onclick="add('%')">%</button>
+
+<br>
+<button onclick="showHistory()">History</button>
+
+<div id="historyBox" style="display:none;">
+    <h3>Calculation History</h3>
+    <ul id="historyList"></ul>
+    <button onclick="clearHistory()">Clear History</button>
+    <button onclick="hideHistory()">Close</button>
+</div>
+
+
+</div>
+
+<script>
+
+function add(value) {
+    document.getElementById("display").value += value;
+}
+
+function clearDisplay() {
+    document.getElementById("display").value = "";
+}
+
+function calculate() {
+    try {
+        let result = document.getElementById("display").value;
+
+        if (!/^[0-9+\-*/. ]+$/.test(result)) {
+            throw new Error("Invalid");
+        }
+
+        document.getElementById("display").value =
+            Function('"use strict"; return (' + result + ')')();
+
+    } catch {
+        document.getElementById("display").value = "Error";
+    }
+}
+
+function deleteLast() {
+    let display = document.getElementById("display");
+
+    display.value = display.value.slice(0, -1);
+}
+
+function calculate() {
+    try {
+        let result = document.getElementById("display").value;
+
+        if (!/^[0-9+\-*/%. ]+$/.test(result)) {
+            throw new Error("Invalid");
+        }
+
+        result = result.replace(
+            /(\d+(?:\.\d+)?)%/g,
+            "($1/100)"
+        );
+
+        let answer = Function(
+            '"use strict"; return (' + result + ')'
+        )();
+        history.push(result + " = " + answer);
+
+        if (!Number.isFinite(answer)) {
+            throw new Error("Invalid");
+        }
+
+        document.getElementById("display").value = answer;
+
+    } catch {
+        document.getElementById("display").value = "Error";
+    }
+}
+
+let history = [];
+
+function showHistory() {
+    let box = document.getElementById("historyBox");
+    let list = document.getElementById("historyList");
+
+    box.style.display = "block";
+    list.innerHTML = "";
+
+    history.forEach(item => {
+        let li = document.createElement("li");
+        li.textContent = item;
+        list.appendChild(li);
+    });
+
+    if (history.length === 0) {
+        list.textContent = "No History Yet";
+    }
+}
+
+function hideHistory() {
+    document.getElementById("historyBox").style.display = "none";
+}
+
+function clearHistory() {
+    history = [];
+    showHistory();
+}
+
+
+</script>
+
+</body>
+</html>
